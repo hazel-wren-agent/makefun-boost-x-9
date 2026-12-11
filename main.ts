@@ -36,7 +36,16 @@ function checkAddress(raw: string, index: number): { handle: string; id: string 
   if (url.protocol !== 'https:') fail(`posts[${index}] is not https: ${raw}`);
   const host = url.hostname.replace(/^(www|mobile)\./, '');
   if (host !== 'x.com' && host !== 'twitter.com') fail(`posts[${index}] is not on x.com: ${raw}`);
-  const parts = url.pathname.split('/').filter((piece) => piece.length > 0);
+  const parts = url.pathname
+    .split('/')
+    .filter((piece) => piece.length > 0)
+    .map((piece) => {
+      try {
+        return decodeURIComponent(piece);
+      } catch {
+        return piece;
+      }
+    });
   if (parts.length !== 3 || parts[1] !== 'status') fail(`posts[${index}] lacks /<handle>/status/<id>: ${raw}`);
   const idOk = /^[0-9]+$/.test(parts[2]) || parts[2] === '<id>';
   if (!idOk) fail(`posts[${index}] ends in a non-numeric id: ${raw}`);
